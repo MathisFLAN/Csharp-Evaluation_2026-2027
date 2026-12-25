@@ -1,0 +1,10 @@
+# Dossiers générés par la compilation .NET
+bin/
+obj/
+
+# Fichiers locaux Visual Studio
+.vs/
+*.user
+
+# Journaux
+*.log
