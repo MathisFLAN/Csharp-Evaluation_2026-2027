@@ -71,13 +71,12 @@ var chiffreAffairesParEntrepot = commandes
 - Dossiers en PascalCase, par responsabilité :
 
 ```text
-ConsoleApp2/
-├── Modeles/        // Commande, Produit, Entrepot, Transporteur, enums
-├── Sources/        // Sources de données simulées (async)
-├── Services/       // Collecte, analyses LINQ, validation
-├── Exceptions/     // Exceptions personnalisées
-├── Interface/      // Menu console, affichage
-└── Program.cs
+ConsoleApp/
+├── Program.cs        // Menu console, affichage
+└── src/
+    ├── Modeles/      // Données (Commande, Produit, Stock…), enums, données de test
+    ├── Services/     // Sources simulées (async), collecte, analyses LINQ, traitement, exceptions personnalisées
+    └── Log/          // Journal
 ```
 
 ## 7. Mise en forme
