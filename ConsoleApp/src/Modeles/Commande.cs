@@ -1,6 +1,5 @@
 namespace ECommerce.Modeles;
 
-// Une commande concerne un seul produit
 public class Commande
 {
     public int Id { get; }
@@ -10,7 +9,6 @@ public class Commande
     public int TransporteurId { get; }
     public int Quantite { get; }
 
-    // Seule propriété modifiable : le statut évolue pendant le traitement
     public StatutCommande Statut { get; set; }
 
     public Commande(int id, DateTime dateCommande, int entrepotId, int produitId,
