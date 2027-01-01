@@ -6,6 +6,21 @@ namespace ECommerce.Services;
 public class CollecteurDonnees
 {
     private readonly Journal _journal;
+    private readonly List<Task> _taches = new List<Task>();
+    private readonly object _verrou = new object();
+
+    public int NombreSourcesEnErreur { get; private set; }
+    public int NombreSourcesInterrompues { get; private set; }
+
+    public int NombreSources
+    {
+        get { return _taches.Count; }
+    }
+
+    public int NombreSourcesTerminees
+    {
+        get { return _taches.Count(t => t.IsCompleted); }
+    }
 
     public CollecteurDonnees(Journal journal)
     {
@@ -19,6 +34,11 @@ public class CollecteurDonnees
         List<Task<DonneesEntrepot?>> tachesEntrepots = sources.Entrepots
             .Select(s => ChargerEntrepotAsync(s, cancellationToken))
             .ToList();
+
+        _taches.Add(tacheCatalogue);
+        _taches.Add(tacheTransporteurs);
+        _taches.AddRange(tachesEntrepots);
+
         Task<DonneesEntrepot?[]> tacheTousEntrepots = Task.WhenAll(tachesEntrepots);
 
         await Task.WhenAll(tacheCatalogue, tacheTransporteurs, tacheTousEntrepots);
@@ -54,7 +74,12 @@ public class CollecteurDonnees
         }
         catch (SourceException ex)
         {
-            _journal.Erreur(ex.Message);
+            SignalerErreur(ex.Message);
+            return null;
+        }
+        catch (OperationCanceledException)
+        {
+            SignalerInterruption(source.Nom);
             return null;
         }
     }
@@ -69,7 +94,12 @@ public class CollecteurDonnees
         }
         catch (SourceException ex)
         {
-            _journal.Erreur(ex.Message);
+            SignalerErreur(ex.Message);
+            return new List<Transporteur>();
+        }
+        catch (OperationCanceledException)
+        {
+            SignalerInterruption(source.Nom);
             return new List<Transporteur>();
         }
     }
@@ -84,8 +114,31 @@ public class CollecteurDonnees
         }
         catch (SourceException ex)
         {
-            _journal.Erreur(ex.Message);
+            SignalerErreur(ex.Message);
             return null;
+        }
+        catch (OperationCanceledException)
+        {
+            SignalerInterruption(source.Nom);
+            return null;
+        }
+    }
+
+    private void SignalerErreur(string message)
+    {
+        _journal.Erreur(message);
+        lock (_verrou)
+        {
+            NombreSourcesEnErreur++;
+        }
+    }
+
+    private void SignalerInterruption(string nomSource)
+    {
+        _journal.Avertissement($"{nomSource} : chargement interrompu.");
+        lock (_verrou)
+        {
+            NombreSourcesInterrompues++;
         }
     }
 }
