@@ -1,6 +1,6 @@
 namespace ECommerce.Services;
 
-public class SourceIndisponibleException : Exception
+public class SourceIndisponibleException : SourceException
 {
     public SourceIndisponibleException(string nomSource)
         : base($"La source « {nomSource} » est indisponible.")

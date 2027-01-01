@@ -1,12 +1,28 @@
+using ECommerce.Log;
 using ECommerce.Modeles;
+using ECommerce.Services;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-List<Entrepot> entrepots = DonneesTest.CreerEntrepots();
-List<Produit> produits = DonneesTest.CreerProduits();
-List<Transporteur> transporteurs = DonneesTest.CreerTransporteurs();
-List<Stock> stocks = DonneesTest.CreerStocks();
-List<Commande> commandes = DonneesTest.CreerCommandes();
+Journal journal = new Journal();
+CollecteurDonnees collecteur = new CollecteurDonnees(journal);
+JeuSources sources = new JeuSources(false);
+
+Console.WriteLine("Chargement des données...");
+ResultatCollecte resultat = await collecteur.CollecterAsync(sources, CancellationToken.None);
+
+List<Produit> produits = resultat.Produits;
+List<Transporteur> transporteurs = resultat.Transporteurs;
+List<Entrepot> entrepots = resultat.Entrepots
+    .Select(d => d.Entrepot)
+    .ToList();
+List<Stock> stocks = resultat.Entrepots
+    .SelectMany(d => d.Stocks)
+    .ToList();
+List<Commande> commandes = resultat.Entrepots
+    .SelectMany(d => d.Commandes)
+    .OrderBy(c => c.Id)
+    .ToList();
 
 Console.WriteLine("=== Résumé ===");
 Console.WriteLine($"Entrepôts : {entrepots.Count}");
@@ -54,6 +70,13 @@ Console.WriteLine("Stock d'un produit hors catalogue");
 foreach (Stock stock in stocksHorsCatalogue)
 {
     Console.WriteLine($"  entrepôt {stock.EntrepotId} | produit {stock.ProduitId} | quantité {stock.Quantite}");
+}
+
+Console.WriteLine();
+Console.WriteLine("=== Journal ===");
+foreach (string message in journal.ObtenirMessages())
+{
+    Console.WriteLine(message);
 }
 
 void AfficherCommandes(string titre, List<Commande> commandesAAfficher)
